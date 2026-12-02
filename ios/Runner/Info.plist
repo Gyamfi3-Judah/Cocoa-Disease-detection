@@ -66,5 +66,10 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+<string>CocoaSight needs camera access to scan cocoa pods and trees for diseases.</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>CocoaSight needs photo library access to analyze saved cocoa images.</string>
+
 </dict>
 </plist>
