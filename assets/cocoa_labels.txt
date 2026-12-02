@@ -1,0 +1,4 @@
+black_pod_rot
+cocoa_tree
+healthy
+pod_borer
