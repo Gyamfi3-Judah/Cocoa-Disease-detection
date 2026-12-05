@@ -25,6 +25,7 @@ class CocoaSightApp extends StatelessWidget {
           seedColor: const Color(0xFF276749),
           brightness: Brightness.light,
         ),
+        scaffoldBackgroundColor: const Color(0xFFF6F8F4),
         useMaterial3: true,
       ),
       home: const CocoaSightHome(),
@@ -406,145 +407,414 @@ class _CocoaSightHomeState extends State<CocoaSightHome> {
   }
 
   Widget _homePage() {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Card(
-          color: Theme.of(context).colorScheme.primaryContainer,
-          child: Padding(
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
             padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF1F5A3D), Color(0xFF34764D)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(24),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.spa, size: 32),
-                const SizedBox(height: 12),
-                Text(
-                  _text('tagline'),
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
+                Row(
                   children: [
-                    Chip(
-                      avatar: const Icon(Icons.offline_bolt, size: 18),
-                      label: Text(_text('offline')),
+                    const CircleAvatar(
+                      backgroundColor: Color(0x33FFFFFF),
+                      foregroundColor: Colors.white,
+                      child: Icon(Icons.person_outline),
                     ),
-                    Chip(
-                      avatar: const Icon(Icons.wifi, size: 18),
-                      label: Text(_text('onlineOptional')),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _farmerName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          Text(
+                            _district.isEmpty ? _text('tagline') : _district,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white70),
+                          ),
+                        ],
+                      ),
                     ),
+                    const Icon(Icons.eco, color: Colors.white70, size: 28),
                   ],
                 ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        _sectionTitle(_text('disease')),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.health_and_safety_outlined, size: 30),
-                const SizedBox(height: 8),
-                Text(_text('diseaseIntro')),
-                const SizedBox(height: 12),
-                if (_modelLoading)
-                  Row(
-                    children: [
-                      const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                const SizedBox(height: 20),
+                Text(
+                  _text('tagline'),
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: Colors.white,
                       ),
-                      const SizedBox(width: 10),
-                      Text(_text('modelLoading')),
-                    ],
-                  )
-                else if (_modelError != null)
-                  Text(
-                    '${_text('modelLoadError')}: $_modelError',
-                    style:
-                        TextStyle(color: Theme.of(context).colorScheme.error),
-                  )
-                else
-                  Text(_text('modelReady')),
-                const SizedBox(height: 12),
-                if (_selectedImage != null)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.file(
-                      File(_selectedImage!.path),
-                      height: 220,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                  )
-                else
-                  Text(_text('choosePhoto')),
-                const SizedBox(height: 12),
+                ),
+                const SizedBox(height: 14),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    OutlinedButton.icon(
-                      onPressed: _isScanning
-                          ? null
-                          : () => _selectImage(ImageSource.camera),
-                      icon: const Icon(Icons.camera_alt_outlined),
-                      label: Text(_text('camera')),
+                    _dashboardStatus(
+                      icon: Icons.offline_bolt,
+                      label: _text('offline'),
                     ),
-                    OutlinedButton.icon(
-                      onPressed: _isScanning
-                          ? null
-                          : () => _selectImage(ImageSource.gallery),
-                      icon: const Icon(Icons.photo_library_outlined),
-                      label: Text(_text('gallery')),
-                    ),
-                    FilledButton.icon(
-                      onPressed: _classifier == null ||
-                              _selectedImage == null ||
-                              _isScanning
-                          ? null
-                          : _scanSelectedImage,
-                      icon: _isScanning
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Icon(Icons.search),
-                      label: Text(
-                        _isScanning ? _text('scanning') : _text('analyze'),
-                      ),
+                    _dashboardStatus(
+                      icon: _modelLoading
+                          ? Icons.hourglass_top
+                          : _modelError == null
+                              ? Icons.check_circle_outline
+                              : Icons.error_outline,
+                      label: _modelLoading
+                          ? _text('modelLoading')
+                          : _modelError == null
+                              ? _text('modelReady')
+                              : _text('modelLoadError'),
                     ),
                   ],
                 ),
-                if (_scanError != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    '${_text('scanError')}: $_scanError',
-                    style:
-                        TextStyle(color: Theme.of(context).colorScheme.error),
-                  ),
-                ],
-                if (_predictions != null) ...[
-                  const SizedBox(height: 16),
-                  _scanResultCard(),
-                  Text(_text('scoreNote')),
-                ],
               ],
             ),
           ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(child: _sectionTitle(_text('farmSize'))),
+              Text(
+                '${(_farmAcres * _treesPerAcre).round()} ${_text('trees')}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ],
+          ),
+          GridView.count(
+            crossAxisCount: 2,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 1.45,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              _dashboardMetric(
+                icon: Icons.landscape_outlined,
+                label: _text('farmSize'),
+                value: _farmAcres.toStringAsFixed(1),
+                detail: _text('acres'),
+                color: const Color(0xFFE7F2E9),
+              ),
+              _dashboardMetric(
+                icon: Icons.document_scanner_outlined,
+                label: _text('scansSaved'),
+                value: '${_scanHistory.length}',
+                color: const Color(0xFFE8EFF8),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          _sectionTitle(_text('quickActions')),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ActionChip(
+                avatar: const Icon(Icons.water_drop_outlined),
+                label: Text(_text('irrigation')),
+                onPressed: () => setState(() => _selectedPage = 1),
+              ),
+              ActionChip(
+                avatar: const Icon(Icons.menu_book_outlined),
+                label: Text(_text('guidance')),
+                onPressed: () => setState(() => _selectedPage = 2),
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          const SizedBox(height: 4),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(Icons.health_and_safety_outlined),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          _text('disease'),
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(_text('diseaseIntro')),
+                  const SizedBox(height: 12),
+                  if (_selectedImage != null)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.file(
+                        File(_selectedImage!.path),
+                        height: 220,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  else
+                    Container(
+                      height: 150,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest
+                            .withValues(alpha: 0.45),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.add_a_photo_outlined,
+                            size: 34,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.8),
+                          ),
+                          const SizedBox(height: 8),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text(
+                              _text('choosePhoto'),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (_modelError != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      '${_text('modelLoadError')}: $_modelError',
+                      style:
+                          TextStyle(color: Theme.of(context).colorScheme.error),
+                    ),
+                  ],
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.tonalIcon(
+                        onPressed: _isScanning
+                            ? null
+                            : () => _selectImage(ImageSource.camera),
+                        icon: const Icon(Icons.camera_alt_outlined),
+                        label: Text(_text('camera')),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _isScanning
+                            ? null
+                            : () => _selectImage(ImageSource.gallery),
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: Text(_text('gallery')),
+                      ),
+                      FilledButton.icon(
+                        onPressed: _classifier == null ||
+                                _selectedImage == null ||
+                                _isScanning
+                            ? null
+                            : _scanSelectedImage,
+                        icon: _isScanning
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.search),
+                        label: Text(
+                          _isScanning ? _text('scanning') : _text('analyze'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_scanError != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      '${_text('scanError')}: $_scanError',
+                      style:
+                          TextStyle(color: Theme.of(context).colorScheme.error),
+                    ),
+                  ],
+                  if (_predictions != null) ...[
+                    const SizedBox(height: 16),
+                    _scanResultCard(),
+                    const SizedBox(height: 8),
+                    Text(
+                      _text('scoreNote'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(child: _sectionTitle(_text('recentActivity'))),
+              if (_scanHistory.isNotEmpty)
+                TextButton(
+                  onPressed: () => setState(() => _selectedPage = 3),
+                  child: Text(_text('viewAll')),
+                ),
+            ],
+          ),
+          if (_scanHistory.isEmpty)
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.history),
+                title: Text(_text('emptyHistory')),
+                subtitle: Text(_text('historyPrivacy')),
+              ),
+            )
+          else
+            for (final record in _scanHistory.take(2))
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor:
+                        Theme.of(context).colorScheme.primaryContainer,
+                    child: const Icon(Icons.eco_outlined),
+                  ),
+                  title: Text(record.label.replaceAll('_', ' ').toUpperCase()),
+                  subtitle: Text(
+                    '${record.scannedAt.toLocal().toString().split('.').first}'
+                    ' · ${record.confidence.toStringAsFixed(1)}%',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => setState(() => _selectedPage = 3),
+                ),
+              ),
+          const SizedBox(height: 8),
+          _draftTranslationNotice(),
+        ],
+      ),
+    );
+  }
+
+  Widget _dashboardStatus({required IconData icon, required String label}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: const Color(0x22FFFFFF),
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: Colors.white),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dashboardMetric({
+    required IconData icon,
+    required String label,
+    required String value,
+    String? detail,
+    required Color color,
+  }) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 17,
+                  backgroundColor: color,
+                  child: Icon(icon, size: 18),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Flexible(
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                ),
+                if (detail != null) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    detail,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ],
+            ),
+          ],
         ),
-        const SizedBox(height: 16),
-        _draftTranslationNotice(),
-      ],
+      ),
     );
   }
 
@@ -1081,6 +1351,10 @@ const Map<String, Map<String, String>> _translations = {
         'Do not add water while the soil is waterlogged. Check drainage and seek local agronomy advice if it persists.',
     'guidance': 'Field guidance',
     'profileHistory': 'Farmer profile & history',
+    'scansSaved': 'Scans saved',
+    'quickActions': 'Quick actions',
+    'recentActivity': 'Recent activity',
+    'viewAll': 'View all',
     'lowConfidenceTitle': 'Unclear image / low confidence',
     'confidence': 'Confidence',
     'lowConfidenceAdvice':
