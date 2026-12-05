@@ -18,6 +18,7 @@ dependencies:
   tflite_flutter: ^0.12.1
 
 dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
@@ -27,3 +28,11 @@ flutter:
   assets:
     - assets/cocoa_model.tflite
     - assets/cocoa_labels.txt
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/app_icon.jpg"
+  adaptive_icon_background: "#1A2E26"
+  adaptive_icon_foreground: "assets/app_icon.jpg"
+  remove_alpha_ios: true
