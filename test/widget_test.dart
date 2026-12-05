@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -23,55 +24,64 @@ void main() {
     );
   });
 
-  testWidgets('shows offline cocoa disease guidance', (tester) async {
+  testWidgets('shows the farmer scanner and offline status', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: CocoaSightHome(loadModel: false, loadSavedData: false),
+        home: FarmerMaterialHome(loadModel: false, loadSavedData: false),
       ),
     );
-    expect(find.text('Disease detection'), findsOneWidget);
-    expect(find.text('Camera'), findsOneWidget);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Snap Pod'), findsOneWidget);
     expect(find.text('Gallery'), findsOneWidget);
-    expect(find.text('Works offline'), findsOneWidget);
+    expect(find.text('On-device cocoa checker'), findsOneWidget);
+    expect(find.text('Model loading is disabled.'), findsOneWidget);
   });
 
-  testWidgets('shows simulator and offline profile history tabs', (
-    tester,
-  ) async {
+  testWidgets('opens the water guide and farmer profile tabs', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: CocoaSightHome(loadModel: false, loadSavedData: false),
+        home: FarmerMaterialHome(loadModel: false, loadSavedData: false),
       ),
     );
 
-    await tester.tap(find.text('Irrigation').last);
+    await tester.tap(find.text('Water Guide'));
     await tester.pumpAndSettle();
-    expect(find.text('Smart irrigation simulator'), findsOneWidget);
-    expect(find.textContaining('Simulation only:'), findsOneWidget);
+    expect(
+        find.textContaining('Manual soil moisture estimate'), findsOneWidget);
 
-    await tester.tap(find.text('Farmer profile & history'));
+    await tester.tap(find.text('My Farm').last);
     await tester.pumpAndSettle();
     expect(find.text('Farmer name'), findsOneWidget);
-    expect(find.text('Recent offline scans'), findsOneWidget);
+    expect(find.text('Saved offline scans'), findsOneWidget);
   });
 
-  testWidgets('saves farmer profile locally', (tester) async {
+  testWidgets('saves the farmer profile locally', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: CocoaSightHome(loadModel: false)),
+      const MaterialApp(
+        home: FarmerMaterialHome(loadModel: false, loadSavedData: false),
+      ),
     );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Farmer profile & history'));
+    await tester.tap(find.text('My Farm'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'Ama');
     await tester.enterText(find.byType(TextField).at(1), 'Ashanti');
-    await tester.enterText(find.byType(TextField).at(2), '2.5');
-    await tester.tap(find.text('Save profile'));
+    await tester.tap(find.text('Save farm profile'));
     await tester.pumpAndSettle();
 
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getString('profile_farmer_name'), 'Ama');
     expect(preferences.getString('profile_district'), 'Ashanti');
-    expect(preferences.getDouble('profile_farm_acres'), 2.5);
+  });
+
+  testWidgets('shows the officer audit tabs', (tester) async {
+    await tester.pumpWidget(
+      const CupertinoApp(home: OfficerCupertinoHome(loadModel: false)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Field Audit'), findsOneWidget);
+    expect(find.text('Water Model'), findsOneWidget);
+    expect(find.text('District Log'), findsOneWidget);
   });
 }
