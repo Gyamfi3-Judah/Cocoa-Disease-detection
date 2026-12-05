@@ -87,9 +87,9 @@ class CocoaClassifier {
           (x) {
             final pixel = resized.getPixel(x, y);
             return [
-              pixel.r.toDouble() / 127.5 - 1.0,
-              pixel.g.toDouble() / 127.5 - 1.0,
-              pixel.b.toDouble() / 127.5 - 1.0,
+              pixel.r.toDouble(),
+              pixel.g.toDouble(),
+              pixel.b.toDouble(),
             ];
           },
         ),
