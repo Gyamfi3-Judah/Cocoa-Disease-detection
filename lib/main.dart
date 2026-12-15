@@ -14,6 +14,8 @@ const _forestGreen = Color(0xFF1B5E20);
 const _charcoal = Color(0xFF1C2522);
 const _inactiveGreen = Color(0xFFA5D6A7);
 const _pageBackground = Color(0xFFF4F7F4);
+const _nonCocoaMessage =
+    'Not a Cocoa Plant — Please snap a clear photo of a cocoa pod, cocoa leaf, or cocoa tree';
 
 void main() {
   runApp(const CocoaSightPlatformApp());
@@ -95,6 +97,29 @@ const Map<String, _CocoaAdvice> _cocoaAdvice = {
     recommendation:
         'Inspect nearby pods and keep the farm clean. Ask an agricultural extension officer to confirm the cause and recommend locally approved control measures.',
   ),
+  'cocoa_leaf_disease': _CocoaAdvice(
+    title: 'Possible Cocoa Leaf Disease (CSSVD / Anthracnose)',
+    risk: 'LEAF DISEASE CONCERN',
+    recommendation:
+        'Contact your local COCOBOD Cocoa Health and Extension Division (CHED) officer for an on-farm inspection to confirm possible CSSVD or anthracnose. Follow CHED guidance on pruning and safely disposing of affected material; do not remove a tree unless CHED advises it.',
+  ),
+  'cocoa_leaf_healthy': _CocoaAdvice(
+    title: 'Healthy Cocoa Leaf',
+    risk: 'HEALTHY LEAF',
+    recommendation:
+        'Continue routine checks. This screening result cannot confirm that a leaf is disease-free.',
+  ),
+  'healthy_pod': _CocoaAdvice(
+    title: 'Healthy Cocoa Pod',
+    risk: 'HEALTHY POD',
+    recommendation:
+        'Continue routine checks for changes to pods as they develop.',
+  ),
+  'non_cocoa': _CocoaAdvice(
+    title: 'Not a Cocoa Plant',
+    risk: 'TRY A COCOA PHOTO',
+    recommendation: _nonCocoaMessage,
+  ),
   'healthy': _CocoaAdvice(
     title: 'No visible issue detected',
     risk: 'KEEP MONITORING',
@@ -153,8 +178,8 @@ class _ScanSession extends ChangeNotifier {
     try {
       final selected = await _picker.pickImage(
         source: source,
-        maxWidth: 1024,
-        maxHeight: 1024,
+        maxWidth: 640,
+        maxHeight: 640,
         imageQuality: 85,
       );
       if (selected == null || _disposed) return false;
@@ -762,14 +787,20 @@ class _MaterialPodDoctorTabState extends State<_MaterialPodDoctorTab> {
             ],
             if (prediction != null) ...[
               const SizedBox(height: 14),
-              _MaterialDiagnosisCard(
-                prediction: prediction,
-                onScheduleReminder: () {
-                  widget.store.scheduleSprayReminder(prediction.label);
-                },
-                reminderScheduled:
-                    widget.store.hasUpcomingReminder(prediction.label),
-              ),
+              if (prediction.label == 'non_cocoa')
+                const Text(
+                  _nonCocoaMessage,
+                  style: TextStyle(color: _charcoal),
+                )
+              else
+                _MaterialDiagnosisCard(
+                  prediction: prediction,
+                  onScheduleReminder: () {
+                    widget.store.scheduleSprayReminder(prediction.label);
+                  },
+                  reminderScheduled:
+                      widget.store.hasUpcomingReminder(prediction.label),
+                ),
             ],
             const SizedBox(height: 14),
             _MaterialBudgetCard(store: widget.store),
@@ -865,8 +896,9 @@ class _MaterialDiagnosisCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final advice = _cocoaAdvice[prediction.label];
-    final diseased =
-        prediction.label == 'black_pod_rot' || prediction.label == 'pod_borer';
+    final diseased = prediction.label == 'black_pod_rot' ||
+        prediction.label == 'pod_borer' ||
+        prediction.label == 'cocoa_leaf_disease';
     return _MaterialCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1179,7 +1211,7 @@ class _MaterialFarmRecordsTab extends StatelessWidget {
         FilledButton.icon(
           onPressed: () => _showMaterialRecordDialog(context, store),
           icon: const Icon(Icons.add),
-          label: const Text('+ Add Record'),
+          label: const Text('Add Record'),
         ),
         const SizedBox(height: 16),
         const Text(
@@ -1822,14 +1854,23 @@ class _CupertinoPodDoctorTabState extends State<_CupertinoPodDoctorTab> {
             ),
             if (_session.error != null) _CupertinoErrorBanner(_session.error!),
             if (prediction != null) ...[
-              _CupertinoDiagnosisCard(
-                prediction: prediction,
-                reminderScheduled:
-                    widget.store.hasUpcomingReminder(prediction.label),
-                onScheduleReminder: () {
-                  widget.store.scheduleSprayReminder(prediction.label);
-                },
-              ),
+              if (prediction.label == 'non_cocoa')
+                const Padding(
+                  padding: EdgeInsets.only(top: 10),
+                  child: Text(
+                    _nonCocoaMessage,
+                    style: TextStyle(color: _charcoal),
+                  ),
+                )
+              else
+                _CupertinoDiagnosisCard(
+                  prediction: prediction,
+                  reminderScheduled:
+                      widget.store.hasUpcomingReminder(prediction.label),
+                  onScheduleReminder: () {
+                    widget.store.scheduleSprayReminder(prediction.label);
+                  },
+                ),
             ],
             const SizedBox(height: 10),
             _CupertinoBudgetCard(store: widget.store),
@@ -1918,8 +1959,9 @@ class _CupertinoDiagnosisCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final advice = _cocoaAdvice[prediction.label];
-    final diseased =
-        prediction.label == 'black_pod_rot' || prediction.label == 'pod_borer';
+    final diseased = prediction.label == 'black_pod_rot' ||
+        prediction.label == 'pod_borer' ||
+        prediction.label == 'cocoa_leaf_disease';
     return _CupertinoCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2187,7 +2229,7 @@ class _CupertinoFarmRecordsTab extends StatelessWidget {
         ),
         CupertinoButton.filled(
           onPressed: () => _showCupertinoRecordDialog(context, store),
-          child: const Text('+ Add Record'),
+          child: const Text('Add Record'),
         ),
         const SizedBox(height: 8),
         const Text(

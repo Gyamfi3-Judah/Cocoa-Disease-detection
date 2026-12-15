@@ -1,5 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,6 +23,23 @@ void main() {
           .isLowConfidence,
       isFalse,
     );
+  });
+
+  test('bundled labels match the seven-class model output order', () async {
+    final labels = (await rootBundle.loadString('assets/cocoa_labels.txt'))
+        .split(RegExp(r'\r?\n'))
+        .where((label) => label.isNotEmpty)
+        .toList();
+
+    expect(labels, [
+      'black_pod_rot',
+      'cocoa_leaf_disease',
+      'cocoa_leaf_healthy',
+      'cocoa_tree',
+      'healthy_pod',
+      'non_cocoa',
+      'pod_borer',
+    ]);
   });
 
   testWidgets('shows the Pod Doctor scanner and offline status',
@@ -145,13 +163,13 @@ void main() {
     await tester.tap(find.text('Farm Records'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('+ Add Record'));
+    await tester.tap(find.text('Add Record'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), '120');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('+ Add Record'));
+    await tester.tap(find.text('Add Record'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Expense'));
     await tester.enterText(find.byType(TextField).at(0), '30');

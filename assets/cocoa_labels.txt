@@ -1,4 +1,7 @@
 black_pod_rot
+cocoa_leaf_disease
+cocoa_leaf_healthy
 cocoa_tree
-healthy
+healthy_pod
+non_cocoa
 pod_borer
